@@ -2,18 +2,21 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createServer as createViteServer } from 'vite';
 import { createBackendApp } from './backend/app.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-// AI Studio proxies traffic from nginx (PORT=8080) to the app server on port 3000.
-const PORT = Number(process.env.DEFAULT_APP_PORT) || 3000;
+const isProduction = process.env.NODE_ENV === 'production';
+// In AI Studio dev, nginx proxies PORT=8080 -> port 3000. In Cloud Run production, listen on PORT.
+const PORT = isProduction
+  ? Number(process.env.PORT) || Number(process.env.DEFAULT_APP_PORT) || 3000
+  : Number(process.env.DEFAULT_APP_PORT) || 3000;
 
 async function startFullStackServer() {
   const app = await createBackendApp({ mountNotFound: false });
 
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isProduction) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
