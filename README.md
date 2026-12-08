@@ -1,7 +1,5 @@
 # CivicConnect — Crowdsourced Civic Issue Reporting & Resolution System
 
-**Smart India Hackathon (SIH) 2025 · Problem Statement SIH 25031**
-
 CivicConnect is a full-stack MERN (MongoDB, Express.js, React, Node.js) municipal platform connecting **Citizens**, **Municipal Administrators**, and **Field Workers** through the complete civic issue lifecycle:
 
 `Citizen Report → Admin Verification → Department & Worker Assignment → Field Resolution → Citizen Feedback`

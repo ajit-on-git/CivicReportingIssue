@@ -169,7 +169,7 @@ export function downloadAdminComplaintsPdf(complaints: Complaint[], filterSummar
  */
 export function downloadAdminAnalyticsPdf(analytics: AnalyticsSummary) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  drawHeader(doc, 'Municipal Analytics & SLA Accountability Report', 'CivicConnect SIH 25031');
+  drawHeader(doc, 'Municipal Analytics & SLA Accountability Report', 'CivicConnect');
 
   const resolutionRate =
     analytics.counts.total > 0
