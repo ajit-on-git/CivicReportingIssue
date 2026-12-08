@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "CivicConnect REST API (SIH 25031)",
+    "description": "End-to-end Postman collection for testing Citizen, Admin, Field Worker, and Feedback workflows.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "complaintId", "value": "" },
+    { "key": "departmentId", "value": "" },
+    { "key": "workerId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Check First-Run Admin Setup Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/setup-status"
+          }
+        },
+        {
+          "name": "Register Citizen",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya Sharma\",\n  \"email\": \"priya.citizen@example.com\",\n  \"password\": \"ChangeMe123!\",\n  \"phone\": \"+91 98200 12345\",\n  \"address\": \"Ward 14, Shivaji Nagar, Pune\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (Any Role)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"priya.citizen@example.com\",\n  \"password\": \"ChangeMe123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Citizen Complaints",
+      "item": [
+        {
+          "name": "Submit Complaint (multipart/form-data)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Broken storm drain cover near FC Road", "type": "text" },
+                { "key": "category", "value": "Drainage problems", "type": "text" },
+                { "key": "description", "value": "Stormwater grate has collapsed creating a pedestrian hazard.", "type": "text" },
+                { "key": "address", "value": "Fergusson College Road, Pune", "type": "text" },
+                { "key": "longitude", "value": "73.8415", "type": "text" },
+                { "key": "latitude", "value": "18.5284", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/complaints"
+          }
+        },
+        {
+          "name": "Get My Complaints",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/complaints/my?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get Nearby Complaints",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/complaints/nearby?lng=73.8478&lat=18.5284&radius=5000"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin Operations",
+      "item": [
+        {
+          "name": "Admin Dashboard Metrics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "Verify Complaint",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"verified\",\n  \"priority\": \"high\",\n  \"remarks\": \"Verified via site report.\"\n}"
+            },
+            "url": "{{baseUrl}}/complaints/{{complaintId}}/status"
+          }
+        },
+        {
+          "name": "Assign Department & Field Worker",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentId\": \"{{departmentId}}\",\n  \"workerId\": \"{{workerId}}\",\n  \"priority\": \"high\",\n  \"remarks\": \"Dispatch field crew today.\"\n}"
+            },
+            "url": "{{baseUrl}}/complaints/{{complaintId}}/assign"
+          }
+        },
+        {
+          "name": "Create Field Worker",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rajesh Kulkarni\",\n  \"email\": \"rajesh.worker@civicconnect.gov.in\",\n  \"password\": \"ChangeMe123!\",\n  \"phone\": \"+91 98221 44011\",\n  \"departmentId\": \"{{departmentId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/workers"
+          }
+        },
+        {
+          "name": "Get Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/analytics"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Field Worker Tasks",
+      "item": [
+        {
+          "name": "Get My Assigned Tasks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/worker/tasks"
+          }
+        },
+        {
+          "name": "Start Assigned Task",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Crew arrived at location and began repairs.\"\n}"
+            },
+            "url": "{{baseUrl}}/worker/tasks/{{complaintId}}/start"
+          }
+        },
+        {
+          "name": "Resolve Task (multipart/form-data)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "resolutionNotes",
+                  "value": "Replaced storm drain grating and cleared debris blockage.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/worker/tasks/{{complaintId}}/resolve"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Citizen Feedback",
+      "item": [
+        {
+          "name": "Submit Feedback on Resolved Complaint",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "CivicConnect" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"complaintId\": \"{{complaintId}}\",\n  \"rating\": 5,\n  \"comment\": \"Quick and clean repair by the municipal crew.\"\n}"
+            },
+            "url": "{{baseUrl}}/feedback"
+          }
+        }
+      ]
+    }
+  ]
+}

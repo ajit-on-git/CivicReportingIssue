@@ -1,0 +1,6 @@
+{
+  "name": "CivicConnect",
+  "description": "Crowdsourced Civic Issue Reporting and Resolution System connecting citizens, municipal administrators, and field workers.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
